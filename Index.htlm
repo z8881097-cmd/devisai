@@ -1,0 +1,122 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevisAI - Gestion des artisans</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#17233b}
+header{background:#173b70;color:white;padding:22px}
+header h1{margin:0;font-size:26px}
+header p{margin:7px 0 0;color:#dce8fa}
+main{padding:18px;max-width:800px;margin:auto}
+.card{background:white;padding:18px;border-radius:14px;margin-bottom:16px;box-shadow:0 2px 10px #0000000b}
+h2{font-size:19px;margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.stat{background:#edf4ff;padding:16px;border-radius:12px}
+.stat strong{display:block;font-size:25px;color:#174b8b;margin-top:8px}
+input,button{width:100%;padding:13px;border-radius:8px;font-size:15px;margin-top:9px}
+input{border:1px solid #ccd5e2}
+button{border:0;background:#1761ad;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#e8eff8;color:#174b80}
+.item{border-bottom:1px solid #eee;padding:12px 0}
+.item:last-child{border:0}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+nav button{width:auto;flex:1}
+small{color:#66758b}
+</style>
+</head>
+<body>
+<header>
+<h1>DevisAI</h1>
+<p>Votre assistant de gestion pour artisans</p>
+</header>
+<main>
+<nav>
+<button onclick="show('accueil')">Accueil</button>
+<button onclick="show('clients')">Clients</button>
+<button onclick="show('devis')">Devis</button>
+</nav>
+<section id="accueil">
+<div class="card">
+<h2>Tableau de bord</h2>
+<div class="grid">
+<div class="stat">Clients<strong id="totalClients">0</strong></div>
+<div class="stat">Devis<strong id="totalDevis">0</strong></div>
+</div>
+</div>
+<div class="card">
+<h2>Bienvenue sur DevisAI !</h2>
+<p>Gérez facilement vos clients et vos devis depuis votre téléphone.</p>
+</div>
+</section>
+<section id="clients" hidden>
+<div class="card">
+<h2>Ajouter un client</h2>
+<input id="nom" placeholder="Nom du client">
+<input id="telephone" placeholder="Téléphone">
+<input id="email" type="email" placeholder="Adresse e-mail">
+<button onclick="ajouterClient()">Enregistrer le client</button>
+</div>
+<div class="card">
+<h2>Mes clients</h2>
+<div id="listeClients">Aucun client enregistré.</div>
+</div>
+</section>
+<section id="devis" hidden>
+<div class="card">
+<h2>Créer un devis</h2>
+<input id="clientDevis" placeholder="Nom du client">
+<input id="prestation" placeholder="Description des travaux">
+<input id="prix" type="number" min="0" step="0.01" placeholder="Prix HT en euros">
+<label>Taux de TVA (%)</label>
+<input id="tva" type="number" min="0" max="100" value="10">
+<button onclick="ajouterDevis()">Calculer le devis</button>
+<div id="resultat"></div>
+</div>
+</section>
+</main>
+<script>
+let clients=[];
+let devis=[];
+function show(page){
+['accueil','clients','devis'].forEach(id=>{
+document.getElementById(id).hidden=id!==page;
+});
+}
+function ajouterClient(){
+let nom=document.getElementById('nom').value.trim();
+let telephone=document.getElementById('telephone').value.trim();
+let email=document.getElementById('email').value.trim();
+if(!nom){alert('Entre le nom du client.');return;}
+clients.push({nom,telephone,email});
+document.getElementById('listeClients').innerHTML=clients.map(c=>
+'<div class="item"><strong>'+escapeHTML(c.nom)+'</strong><br><small>'+escapeHTML(c.telephone)+' '+escapeHTML(c.email)+'</small></div>'
+).join('');
+document.getElementById('totalClients').textContent=clients.length;
+document.getElementById('nom').value='';
+document.getElementById('telephone').value='';
+document.getElementById('email').value='';
+}
+function escapeHTML(s){
+return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function ajouterDevis(){
+let client=document.getElementById('clientDevis').value.trim();
+let prestation=document.getElementById('prestation').value.trim();
+let prix=Number(document.getElementById('prix').value);
+let tva=Number(document.getElementById('tva').value);
+if(!client||!prestation||!document.getElementById('prix').value||prix<0||tva<0||tva>100){
+alert('Vérifie les informations du devis.');return;
+}
+let total=prix*(1+tva/100);
+devis.push({client,prestation,prix,total});
+document.getElementById('totalDevis').textContent=devis.length;
+document.getElementById('resultat').innerHTML=
+'<div class="item"><strong>Devis calculé</strong><p>Client : '+escapeHTML(client)+'</p><p>Travaux : '+escapeHTML(prestation)+'</p><p>Total HT : '+prix.toFixed(2)+' €</p><p>TVA : '+tva+' %</p><strong>Total TTC : '+total.toFixed(2)+' €</strong></div>';
+}
+</script>
+</body>
+</html>
